@@ -19,14 +19,14 @@ public class LinkService {
     }
 
     public String getOriginalUrl(String hash) {
-        String url = linkRepository.findUrl(hash);
+        String url = linkRepository.findUrlByHash(hash);
         if (url != null) {
-            linkRepository.incrementMetric(hash);
+            linkRepository.incrementClicks(hash);
         }
         return url;
     }
 
     public int getLinkMetrics(String hash) {
-        return linkRepository.getMetric(hash);
+        return linkRepository.getClicks(hash);
     }
 }

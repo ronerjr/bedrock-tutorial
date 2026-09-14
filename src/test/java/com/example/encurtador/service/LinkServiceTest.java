@@ -31,35 +31,30 @@ public class LinkServiceTest {
 
     @Test
     void shouldReturnOriginalUrlAndIncrementMetrics() {
-        String hash = "hash12";
-        String originalUrl = "https://example.com";
-        
-        when(repository.findUrl(hash)).thenReturn(originalUrl);
+        when(repository.findUrlByHash("hash12")).thenReturn("https://example.com");
 
-        String result = service.getOriginalUrl(hash);
+        String url = service.getOriginalUrl("hash12");
 
-        assertEquals(originalUrl, result);
-        verify(repository, times(1)).incrementMetric(hash);
+        assertEquals("https://example.com", url);
+        verify(repository).incrementClicks("hash12");
     }
 
     @Test
-    void shouldReturnNullWhenHashDoesNotExist() {
-        String hash = "invalid";
-        when(repository.findUrl(hash)).thenReturn(null);
+    void shouldReturnNullWhenUrlNotFound() {
+        when(repository.findUrlByHash("invalid")).thenReturn(null);
 
-        String result = service.getOriginalUrl(hash);
+        String url = service.getOriginalUrl("invalid");
 
-        assertNull(result);
-        verify(repository, never()).incrementMetric(hash);
+        assertNull(url);
+        verify(repository, never()).incrementClicks(anyString());
     }
 
     @Test
-    void shouldReturnMetrics() {
-        String hash = "hash12";
-        when(repository.getMetric(hash)).thenReturn(5);
+    void shouldReturnLinkMetrics() {
+        when(repository.getClicks("hash12")).thenReturn(15);
 
-        int clicks = service.getLinkMetrics(hash);
+        int metrics = service.getLinkMetrics("hash12");
 
-        assertEquals(5, clicks);
+        assertEquals(15, metrics);
     }
 }

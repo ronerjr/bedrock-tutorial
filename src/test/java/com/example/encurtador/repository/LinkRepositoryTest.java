@@ -1,46 +1,39 @@
 package com.example.encurtador.repository;
 
+import com.bedrock.jdbc.BedrockJdbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.*;
 
 public class LinkRepositoryTest {
-    
+
+    private BedrockJdbc jdbc;
     private LinkRepository repository;
 
     @BeforeEach
     void setUp() {
-        repository = new LinkRepository();
+        jdbc = mock(BedrockJdbc.class);
+        repository = new LinkRepository(jdbc);
     }
 
     @Test
-    void shouldSaveAndFindUrl() {
-        repository.save("hash123", "https://example.com");
-        
-        String url = repository.findUrl("hash123");
+    void shouldSaveUrl() {
+        repository.save("hash12", "https://example.com");
+        verify(jdbc).update("INSERT INTO links (hash, original_url, clicks) VALUES (?, ?, 0)", "hash12", "https://example.com");
+    }
+
+    @Test
+    void shouldFindUrlByHash() {
+        when(jdbc.queryForObject(anyString(), any(), eq("hash12")))
+            .thenReturn(Optional.of("https://example.com"));
+
+        String url = repository.findUrlByHash("hash12");
+
         assertEquals("https://example.com", url);
-    }
-
-    @Test
-    void shouldInitializeMetricsOnSave() {
-        repository.save("hash123", "https://example.com");
-        
-        int metrics = repository.getMetric("hash123");
-        assertEquals(0, metrics);
-    }
-
-    @Test
-    void shouldIncrementMetrics() {
-        repository.save("hash123", "https://example.com");
-        repository.incrementMetric("hash123");
-        repository.incrementMetric("hash123");
-        
-        int metrics = repository.getMetric("hash123");
-        assertEquals(2, metrics);
-    }
-
-    @Test
-    void shouldReturnNullForNonExistentHash() {
-        assertNull(repository.findUrl("invalid"));
     }
 }

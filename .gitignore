@@ -1,0 +1,6 @@
+﻿target/
+*.class
+*.db
+*.log
+.idea/workspace.xml
+*.iml

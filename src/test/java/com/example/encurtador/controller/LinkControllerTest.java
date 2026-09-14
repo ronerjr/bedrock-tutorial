@@ -25,7 +25,8 @@ public class LinkControllerTest {
         String domainUrl = "github.com";
         String generatedHash = "hash12";
         
-        when(ctx.pathParam("url")).thenReturn(domainUrl);
+        when(ctx.bodyAs(com.example.encurtador.controller.dto.LinkRequest.class))
+            .thenReturn(new com.example.encurtador.controller.dto.LinkRequest(domainUrl));
         when(linkService.createShortLink("https://github.com")).thenReturn(generatedHash);
 
         controller.create(ctx);

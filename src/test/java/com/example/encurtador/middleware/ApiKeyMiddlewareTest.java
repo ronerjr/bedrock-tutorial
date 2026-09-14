@@ -20,7 +20,7 @@ public class ApiKeyMiddlewareTest {
 
     @Test
     void shouldBlockRequestToApiWithInvalidKey() throws Exception {
-        when(ctx.path()).thenReturn("/api/links/create");
+        when(ctx.path()).thenReturn("/api/links");
         when(ctx.queryParam("key")).thenReturn("invalid-key");
         when(ctx.pathParam("key")).thenReturn(null);
 
@@ -30,7 +30,7 @@ public class ApiKeyMiddlewareTest {
 
     @Test
     void shouldBlockRequestToApiWithMissingKey() throws Exception {
-        when(ctx.path()).thenReturn("/api/links/create");
+        when(ctx.path()).thenReturn("/api/links");
         when(ctx.queryParam("key")).thenReturn(null);
         when(ctx.pathParam("key")).thenReturn(null);
 
@@ -40,7 +40,7 @@ public class ApiKeyMiddlewareTest {
 
     @Test
     void shouldAllowRequestToApiWithValidKeyInQuery() throws Exception {
-        when(ctx.path()).thenReturn("/api/links/create");
+        when(ctx.path()).thenReturn("/api/links");
         when(ctx.queryParam("key")).thenReturn("chave-secreta-bedrock");
 
         assertDoesNotThrow(() -> middleware.handle(ctx));
@@ -49,7 +49,7 @@ public class ApiKeyMiddlewareTest {
     
     @Test
     void shouldAllowRequestToApiWithValidKeyInPath() throws Exception {
-        when(ctx.path()).thenReturn("/api/links/create/chave-secreta-bedrock/github.com");
+        when(ctx.path()).thenReturn("/api/links/metrics/chave-secreta-bedrock/abc1234");
         when(ctx.queryParam("key")).thenReturn(null);
         when(ctx.pathParam("key")).thenReturn("chave-secreta-bedrock");
 

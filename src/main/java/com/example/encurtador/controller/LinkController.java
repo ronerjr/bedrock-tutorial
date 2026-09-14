@@ -2,7 +2,9 @@ package com.example.encurtador.controller;
 
 import com.bedrock.web.BedrockController;
 import com.bedrock.web.BedrockGet;
+import com.bedrock.web.BedrockPost;
 import com.bedrock.core.Context;
+import com.example.encurtador.controller.dto.LinkRequest;
 import com.example.encurtador.service.LinkService;
 import java.util.Map;
 
@@ -14,26 +16,25 @@ public class LinkController {
         this.linkService = linkService;
     }
 
-    // Ajustado para criar as caixinhas de 'key' e 'url' magicamente no BedrockPlayground!
-    @BedrockGet("/api/links/create/{key}/{url}")
+    @BedrockPost("/api/links")
     public void create(Context ctx) {
-        String domainUrl = ctx.pathParam("url"); 
-        if (domainUrl == null || domainUrl.isEmpty()) {
-            ctx.badRequest("Missing 'url' path param");
+        LinkRequest req = ctx.bodyAs(LinkRequest.class);
+        
+        if (req == null || req.url() == null || req.url().isEmpty()) {
+            ctx.badRequest("Missing 'url' in JSON body");
             return;
         }
         
-        // Evita quebra de rotas no framework por causa das barras do http://
-        String originalUrl = domainUrl.startsWith("http") ? domainUrl : "https://" + domainUrl;
-        
+        String originalUrl = req.url().startsWith("http") ? req.url() : "https://" + req.url();
         String hash = linkService.createShortLink(originalUrl);
+        
         ctx.created(Map.of(
             "hash", hash,
             "shortUrl", "http://localhost:8080/go/" + hash
         ));
     }
 
-    @BedrockGet("/api/links/metrics/{key}/{hash}")
+    @BedrockGet("/api/links/metrics/{hash}")
     public void metrics(Context ctx) {
         String hash = ctx.pathParam("hash");
         int clicks = linkService.getLinkMetrics(hash);
