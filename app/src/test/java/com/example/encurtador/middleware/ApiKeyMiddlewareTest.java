@@ -1,6 +1,7 @@
 package com.example.encurtador.middleware;
 
 import com.bedrock.core.Context;
+import com.bedrock.exception.BedrockAuthException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +25,9 @@ public class ApiKeyMiddlewareTest {
         when(ctx.queryParam("key")).thenReturn("invalid-key");
         when(ctx.pathParam("key")).thenReturn(null);
 
-        assertDoesNotThrow(() -> middleware.handle(ctx));
-        verify(ctx).badRequest(contains("Unauthorized"));
+        // Bloquear = lançar. Escrever badRequest sem lançar não impede o handler de rodar.
+        assertThrows(BedrockAuthException.class, () -> middleware.handle(ctx));
+        verify(ctx, never()).badRequest(anyString());
     }
 
     @Test
@@ -34,8 +36,8 @@ public class ApiKeyMiddlewareTest {
         when(ctx.queryParam("key")).thenReturn(null);
         when(ctx.pathParam("key")).thenReturn(null);
 
-        assertDoesNotThrow(() -> middleware.handle(ctx));
-        verify(ctx).badRequest(contains("Unauthorized"));
+        assertThrows(BedrockAuthException.class, () -> middleware.handle(ctx));
+        verify(ctx, never()).badRequest(anyString());
     }
 
     @Test

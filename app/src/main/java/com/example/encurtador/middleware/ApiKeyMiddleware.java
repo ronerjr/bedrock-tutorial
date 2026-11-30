@@ -2,6 +2,7 @@ package com.example.encurtador.middleware;
 
 import com.bedrock.core.Middleware;
 import com.bedrock.core.Context;
+import com.bedrock.exception.BedrockAuthException;
 
 public class ApiKeyMiddleware implements Middleware {
     
@@ -17,9 +18,10 @@ public class ApiKeyMiddleware implements Middleware {
                 key = ctx.pathParam("key");
             }
 
+            // Lançar a exceção é o que para a requisição. Escrever uma resposta de erro com ctx.badRequest(...)
+            // não para nada: o handler rodaria depois e sobrescreveria o status (ver docs/modulo-00.md).
             if (key == null || !key.equals(API_KEY)) {
-                ctx.badRequest("Unauthorized - Invalid API Key");
-                return;
+                throw new BedrockAuthException("Invalid or missing API key.");
             }
         }
     }
