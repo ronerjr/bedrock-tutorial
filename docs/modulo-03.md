@@ -30,7 +30,7 @@ c.register(Svc.class, RepoA.class);
 
 `register` faz duas coisas em ordem: primeiro adiciona **todas** as classes ao conjunto de classes registradas, e
 só depois cria cada uma. Por isso a ordem da lista não importa: quando `Svc` pede um `Repo`, o contêiner já sabe
-de `RepoA`. Testado: `register(Svc.class, RepoA.class)` resolve `svc.repo=A`.
+de `RepoA`. Testado: sem o `bind` do exemplo, só com `register(Svc.class, RepoA.class)`, o resultado é `svc.repo=A`.
 
 Isso é uma diferença de estilo em relação ao Spring. Lá, a varredura de pacotes descobre as classes, e você raramente
 pensa em registrar algo. Aqui você diz quais classes existem, e o contêiner cuida das dependências entre elas.
