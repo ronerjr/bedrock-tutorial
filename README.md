@@ -1,58 +1,28 @@
-# 🔗 Encurtador de Links (com Bedrock Framework)
+# Bedrock Tutorial: do zero ao Spring, passo a passo
 
-Um projeto de exemplo elegante, rápido e com **Zero Dependências**, construído do zero para demonstrar o poder e a simplicidade do **Bedrock Framework**.
+Este repositório ensina como um framework web funciona por dentro, construindo uma aplicação real
+(um encurtador de links) em módulos. Cada módulo compara a versão com
+[Bedrock](https://github.com/ronerjr/bedrock-framework) com a equivalente em Spring Boot, e mostra o que
+acontece por trás de cada anotação.
 
-## 🚀 O Projeto
+## Estrutura
 
-Este é um encurtador de links completo que mantém todos os dados em memória através da utilização de um `ConcurrentHashMap`. Ele foi projetado para exemplificar a arquitetura baseada em componentes, injeção de dependência e roteamento limpo que o Bedrock Framework proporciona.
+| Pasta | Conteúdo |
+|-------|----------|
+| `docs/` | Um texto por módulo, com o problema, a comparação e o exercício |
+| `app/` | O encurtador, que evolui a cada módulo |
+| `labs/` | Laboratórios pequenos sobre os internals (handshake WebSocket, parser JSON, fila de saída) |
 
-### ✨ Principais Funcionalidades
+## Trilha
 
-- **Encurtamento de URL:** Transforma URLs longas em hashes curtos de 6 caracteres.
-- **Redirecionamento Rápido:** Resolve o hash e faz um redirect (HTTP 302) para a URL original instantaneamente.
-- **Métricas de Acesso:** Contabiliza automaticamente quantos cliques um link encurtado recebeu.
-- **Segurança (Middleware):** As rotas de criação e consulta de métricas da API são protegidas via Middleware utilizando uma chave (`X-API-KEY`), enquanto as rotas de redirecionamento ficam abertas para o público.
-- **Testes Unitários:** Cobertura de testes demonstrando como mockar e testar os Controllers, Services, Repositories e Middlewares do Bedrock.
+Os módulos estão sendo escritos. Cada um terá uma tag (`modulo-00`, `modulo-01`, ...) para você
+começar de qualquer ponto.
 
-## 🏗️ Arquitetura
-
-O projeto foi organizado para validar o funcionamento das três camadas principais suportadas pelo Bedrock:
-
-1. **Camada de Dados (`@BedrockComponent`):** Um `LinkRepository` *in-memory* que dispensa o uso de banco de dados externo.
-2. **Camada de Serviço (`@BedrockComponent`):** Um `LinkService` limpo contendo as regras de negócio de métricas e encurtamento, recebendo dependências puramente via injeção no construtor.
-3. **Camada Web (`@BedrockController`):** Dividido inteligentemente entre `LinkController` (para a API administrativa) e `RedirectController` (para o acesso final do usuário).
-
-## 🛠️ Como rodar (Exemplo)
+## Como rodar a aplicação
 
 ```bash
-# Clone este repositório
-git clone https://github.com/seu-user/encurtador-links.git
-
-# Acesse a pasta do projeto
-cd encurtador-links
-
-# Compile e inicie o projeto utilizando sua build tool
-# O servidor iniciará na porta 8080 (http://localhost:8080)
+cd app
+mvn test
 ```
 
-## 🔐 Exemplos de Uso
-
-**1. Encurtar uma URL (Protegido)**
-```bash
-curl -X POST http://localhost:8080/api/links \
-  -H "X-API-KEY: chave-secreta-bedrock" \
-  -d "https://github.com/seu-user/bedrock-framework"
-```
-
-**2. Acessar o Link Encurtado (Público)**
-Basta acessar o link gerado pelo navegador:
-`http://localhost:8080/go/{hash}`
-
-**3. Ver Métricas de Acesso (Protegido)**
-```bash
-curl -X GET http://localhost:8080/api/links/{hash}/metrics \
-  -H "X-API-KEY: chave-secreta-bedrock"
-```
-
----
-Feito com ☕ e focado na simplicidade. Ideal para testar e validar o **Bedrock Framework**.
+O framework precisa estar disponível localmente ou no Maven Central (veja `app/pom.xml`).
