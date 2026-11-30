@@ -206,5 +206,5 @@ O Bedrock também não tem:
 
 ## Próximo módulo
 
-O próximo módulo trata de segurança: a chave de API do Módulo 00 como primeiro passo, depois JWT e rate limit. Ele
-ainda não está escrito.
+[Módulo 06: segurança, da chave de API ao JWT e ao limite de taxa](modulo-06.md). Vamos ver os limites da chave de
+API do encurtador, o que `requireJwt` verifica num token, e como a ordem do limite de taxa muda o resultado.
