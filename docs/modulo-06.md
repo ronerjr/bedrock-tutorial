@@ -202,5 +202,5 @@ exemplo, num escritório com um NAT). Esse trade-off precisa ser decidido pelo p
 
 ## Próximo módulo
 
-[Módulo 07: WebSockets](modulo-07.md) ainda não está escrito. Vamos ver como uma conexão que fica aberta muda a
-forma de pensar a requisição, e o que muda na autenticação quando o cliente não é um navegador comum.
+[Módulo 07: WebSockets, quando a conexão fica aberta](modulo-07.md). Vamos ver como uma conexão que fica aberta muda
+a forma de pensar a requisição, e o que muda na autenticação quando o cliente não é um navegador comum.

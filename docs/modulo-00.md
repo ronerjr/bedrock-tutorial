@@ -169,15 +169,14 @@ status e o banco. Se a versão antiga voltar, esse teste falha com `expected: <4
 
 ## Nota sobre o README do app
 
-O `app/README.md` foi escrito antes da reestruturação e ainda descreve uma API que o código não tem mais:
+O `app/README.md` descrevia uma versão anterior do encurtador: cabeçalho `X-API-KEY`, rota de métricas com o
+hash antes de `/metrics` e repositório em memória. Ele foi atualizado e descreve a API atual:
 
-| README diz | Código faz |
-|------------|------------|
+| Versão antiga do README | Código atual |
+|-------------------------|--------------|
 | Cabeçalho `X-API-KEY` | Lê a chave do query param `?key=` (`ApiKeyMiddleware`) |
 | `GET /api/links/{hash}/metrics` | `GET /api/links/metrics/{hash}` (`LinkController`) |
 | Repositório em memória (`ConcurrentHashMap`) | SQLite, via `BedrockJdbc` (`Application`) |
-
-Atualizar o README entra no fechamento da trilha.
 
 ## Exercício
 
