@@ -195,5 +195,8 @@ garantida para quem está desconectado. Se você precisa de algo disso, o códig
 
 ## Próximo módulo
 
-Os labs da trilha ainda não estão escritos. A ideia é juntar os módulos num projeto pequeno que use HTTP, banco,
-autenticação e uma sala em tempo real, para comparar o trabalho de montar isso com Bedrock e com Spring Boot.
+Os labs estão em [labs/](../labs/README.md). Eles são pequenos laboratórios sobre os internals que os módulos
+mostraram: o [handshake WebSocket](../labs/lab-01-handshake/README.md), o
+[ida e volta do JSON](../labs/lab-02-json-roundtrip/README.md) e a
+[fila de saída do WebSocket](../labs/lab-03-fila-de-saida/README.md). Cada um roda sozinho, e você compara o que
+vê com o que o texto prevê.
