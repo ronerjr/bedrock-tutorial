@@ -50,7 +50,8 @@ fixa do RFC 6455. Isso prova que o servidor entendeu o pedido de WebSocket, e n�
 exemplo do RFC, `dGhlIHNhbXBsZSBub25jZQ==`, tem como resposta `s3pPLMBiTxaQ9kYGzzhZRbK+xOo=`. O script calcula os
 dois e confere.
 
-O `Accept` não protege nada além disso. Ele não autentica o cliente, e não cifra a conexão.
+O `Accept` não autentica o cliente nem cifra a conexão. Ele só mostra que o servidor entendeu o pedido de
+WebSocket.
 
 ## Exercícios
 

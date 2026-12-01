@@ -46,12 +46,13 @@ Repare em duas coisas:
 
 - **O `broadcast` não espera a rede.** Mesmo com 3000 mensagens, o laço no servidor leva menos de 200 ms, porque
   cada envio só coloca o quadro na fila.
-- **O limite é de rajada, não de lentidão.** Na rajada grande, o leitor rápido também foi desconectado. A rede
-  do loopback não escoa 48 MB tão depressa quanto o servidor os enfileira, e a fila de 1024 quadros enche em
-  qualquer cliente. O aviso no log é o mesmo para os três: `is not reading fast enough (1024 frames queued)`.
+- **O limite é de rajada, não de lentidão.** Na rajada grande, o leitor rápido também foi desconectado. O lab não
+  mede a causa exata, mas a explicação mais provável é que o servidor enfileira os 48 MB muito mais depressa do que
+  o cliente consegue escoá-los, e a fila de 1024 quadros transborda. O aviso no log é o mesmo para os três:
+  `is not reading fast enough (1024 frames queued)`.
 
 Ou seja, "consumidor lento" descreve a fila que transbordou, e não necessariamente um cliente parado. Um cliente
-saudável pode ser derrubado por uma rajada grande. Se o seu caso tem rajadas assim, a capacidade da fila precisa
+saudável pode ser derrubado por uma rajada grande que ele não consegue escoar a tempo. Se o seu caso tem rajadas assim, a capacidade da fila precisa
 ser maior, ou as mensagens precisam ser agrupadas antes de entrar nela.
 
 ## Exercícios
