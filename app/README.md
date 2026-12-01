@@ -59,5 +59,6 @@ curl -i "http://localhost:8080/api/links/metrics/3f9a1c?key=chave-secreta-bedroc
 - Não há JWT nem limite de taxa neste app. O Módulo 06 mostra como o framework faz isso com `requireJwt` e
   `rateLimit`.
 - Não há transação entre operações. O Módulo 04 mostra por quê.
-- O backlog do servidor é o padrão do JDK (0). Uma rajada de muitas conexões simultâneas pode ter latência de
-  vários segundos. Veja o README do framework, seção de limites.
+- Com a versão 3.0.0 do framework, o backlog do servidor é o padrão do JDK (0), e uma rajada de muitas conexões
+  simultâneas pode ter latência de vários segundos. A correção (backlog 1024) está no framework e sai na próxima
+  versão. Veja o CHANGELOG do framework.
