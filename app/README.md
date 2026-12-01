@@ -1,58 +1,63 @@
-# 🔗 Encurtador de Links (com Bedrock Framework)
+# Encurtador de Links (exemplo do tutorial)
 
-Um projeto de exemplo elegante, rápido e com **Zero Dependências**, construído do zero para demonstrar o poder e a simplicidade do **Bedrock Framework**.
+O encurtador é a aplicação que os módulos de [`docs/`](../docs/) usam como exemplo. Ele é pequeno de propósito:
+uma API protegida por chave, um redirecionamento público, um banco SQLite e testes em cada camada.
 
-## 🚀 O Projeto
+## Funcionalidades
 
-Este é um encurtador de links completo que mantém todos os dados em memória através da utilização de um `ConcurrentHashMap`. Ele foi projetado para exemplificar a arquitetura baseada em componentes, injeção de dependência e roteamento limpo que o Bedrock Framework proporciona.
+- **Encurtar:** `POST /api/links` com um corpo JSON `{"url": "..."}`. Responde `201` com o `hash` e a `shortUrl`.
+- **Redirecionar:** `GET /go/{hash}` responde `200` com uma página `meta refresh` para a URL original. Não é um
+  redirecionamento `302`.
+- **Métricas:** `GET /api/links/metrics/{hash}` responde o número de cliques.
+- **Autenticação:** as rotas `/api/` exigem a chave no parâmetro `?key=`. Sem ela, ou com outra chave, a
+  resposta é `401`. O cabeçalho `X-API-KEY` não é mais aceito.
 
-### ✨ Principais Funcionalidades
+## Arquitetura
 
-- **Encurtamento de URL:** Transforma URLs longas em hashes curtos de 6 caracteres.
-- **Redirecionamento Rápido:** Resolve o hash e faz um redirect (HTTP 302) para a URL original instantaneamente.
-- **Métricas de Acesso:** Contabiliza automaticamente quantos cliques um link encurtado recebeu.
-- **Segurança (Middleware):** As rotas de criação e consulta de métricas da API são protegidas via Middleware utilizando uma chave (`X-API-KEY`), enquanto as rotas de redirecionamento ficam abertas para o público.
-- **Testes Unitários:** Cobertura de testes demonstrando como mockar e testar os Controllers, Services, Repositories e Middlewares do Bedrock.
+| Camada | Classe | Papel |
+|--------|--------|-------|
+| Web | `LinkController`, `RedirectController` | Rotas e respostas |
+| Middleware | `ApiKeyMiddleware` | Confere a chave nas rotas `/api/` |
+| Serviço | `LinkService` | Gera o hash e conta os cliques |
+| Repositório | `LinkRepository` | SQL com `BedrockJdbc` |
+| Banco | `links.db` (SQLite) | Criado na primeira execução |
 
-## 🏗️ Arquitetura
+O `Application` monta tudo: abre o banco, registra o `BedrockJdbc` com `registerInstance`, instala o middleware e
+chama `bindControllers`.
 
-O projeto foi organizado para validar o funcionamento das três camadas principais suportadas pelo Bedrock:
-
-1. **Camada de Dados (`@BedrockComponent`):** Um `LinkRepository` *in-memory* que dispensa o uso de banco de dados externo.
-2. **Camada de Serviço (`@BedrockComponent`):** Um `LinkService` limpo contendo as regras de negócio de métricas e encurtamento, recebendo dependências puramente via injeção no construtor.
-3. **Camada Web (`@BedrockController`):** Dividido inteligentemente entre `LinkController` (para a API administrativa) e `RedirectController` (para o acesso final do usuário).
-
-## 🛠️ Como rodar (Exemplo)
+## Como rodar
 
 ```bash
-# Clone este repositório
-git clone https://github.com/seu-user/encurtador-links.git
-
-# Acesse a pasta do projeto
-cd encurtador-links
-
-# Compile e inicie o projeto utilizando sua build tool
-# O servidor iniciará na porta 8080 (http://localhost:8080)
+cd app
+mvn test
 ```
 
-## 🔐 Exemplos de Uso
+Os testes cobrem controllers, serviço, repositório e middleware, e um teste de integração (`AuthIntegrationTest`)
+sobe o servidor de verdade e confere os `401`.
 
-**1. Encurtar uma URL (Protegido)**
+Para subir o servidor, rode `com.example.encurtador.Application` pela sua IDE. Ele escuta em `http://localhost:8080`.
+
+## Exemplos
+
 ```bash
-curl -X POST http://localhost:8080/api/links \
-  -H "X-API-KEY: chave-secreta-bedrock" \
-  -d "https://github.com/seu-user/bedrock-framework"
+# Criar (precisa da chave)
+curl -i -X POST "http://localhost:8080/api/links?key=chave-secreta-bedrock" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"github.com/ronerjr/bedrock-framework"}'
+
+# Redirecionar (público)
+curl -i "http://localhost:8080/go/3f9a1c"
+
+# Métricas (precisa da chave)
+curl -i "http://localhost:8080/api/links/metrics/3f9a1c?key=chave-secreta-bedrock"
 ```
 
-**2. Acessar o Link Encurtado (Público)**
-Basta acessar o link gerado pelo navegador:
-`http://localhost:8080/go/{hash}`
+## Limites conhecidos
 
-**3. Ver Métricas de Acesso (Protegido)**
-```bash
-curl -X GET http://localhost:8080/api/links/{hash}/metrics \
-  -H "X-API-KEY: chave-secreta-bedrock"
-```
-
----
-Feito com ☕ e focado na simplicidade. Ideal para testar e validar o **Bedrock Framework**.
+- A chave está no código-fonte e vai para a URL. Para estudo, serve. Em produção, use uma variável de ambiente e
+  um cabeçalho. O Módulo 06 do tutorial explica isso.
+- Não há JWT nem limite de taxa neste app. O Módulo 06 mostra como o framework faz isso com `requireJwt` e
+  `rateLimit`.
+- Não há transação entre operações. O Módulo 04 mostra por quê.
+- O backlog do servidor é o padrão do JDK (0). Uma rajada de muitas conexões simultâneas pode ter latência de
+  vários segundos. Veja o README do framework, seção de limites.
